@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,15 +26,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.voidx.motivanaut.core.designsystem.MotivonautColors
 import com.voidx.motivanaut.core.designsystem.MotivonautTextStyles
+import com.voidx.motivanaut.feature.quote.presentation.ShareButtonState
 
 @Composable
 fun QuoteFooter(
     quoteId: String,
     onShareQuote: (String) -> Unit,
-    isSharing: Boolean = false,
+    shareButtonState: ShareButtonState = ShareButtonState.Idle,
+    checkmarkScale: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -49,8 +54,9 @@ fun QuoteFooter(
         )
 
         QuoteShareButton(
-            isSharing = isSharing,
-            onClick = { if (!isSharing) onShareQuote(quoteId) },
+            shareButtonState = shareButtonState,
+            checkmarkScale = checkmarkScale,
+            onClick = { if (shareButtonState is ShareButtonState.Idle) onShareQuote(quoteId) },
             modifier = Modifier.align(Alignment.BottomEnd)
         )
     }
@@ -86,7 +92,8 @@ private fun TapForNextHint(modifier: Modifier = Modifier) {
 
 @Composable
 private fun QuoteShareButton(
-    isSharing: Boolean,
+    shareButtonState: ShareButtonState,
+    checkmarkScale: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -120,19 +127,46 @@ private fun QuoteShareButton(
             .padding(18.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (isSharing) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(28.dp),
-                color = MotivonautColors.White,
-                strokeWidth = 2.5.dp
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Default.Share,
-                contentDescription = "Share quote",
-                tint = MotivonautColors.White,
-                modifier = Modifier.size(28.dp)
-            )
+        when (shareButtonState) {
+            is ShareButtonState.Loading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(28.dp),
+                    color = MotivonautColors.White,
+                    strokeWidth = 2.5.dp
+                )
+            }
+            is ShareButtonState.Ready -> {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Share complete",
+                    tint = MotivonautColors.White,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .graphicsLayer {
+                            scaleX = checkmarkScale
+                            scaleY = checkmarkScale
+                        }
+                )
+            }
+            is ShareButtonState.Idle -> {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Share quote",
+                    tint = MotivonautColors.White,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
         }
     }
+}
+
+@Preview
+@Composable
+private fun QuoteFooterPreview() {
+    QuoteFooter(
+        quoteId = "1",
+        onShareQuote = {},
+        shareButtonState = ShareButtonState.Idle,
+        checkmarkScale = 1f
+    )
 }

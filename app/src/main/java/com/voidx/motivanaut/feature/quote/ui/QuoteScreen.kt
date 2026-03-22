@@ -1,7 +1,8 @@
 package com.voidx.motivanaut.feature.quote.ui
 
-import android.content.Intent
-import android.net.Uri
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.keyframes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,15 +13,29 @@ import com.voidx.motivanaut.core.arch.compose.ext.OnEffect
 import com.voidx.motivanaut.feature.quote.presentation.QuoteCommand
 import com.voidx.motivanaut.feature.quote.presentation.QuoteSideEffect
 import com.voidx.motivanaut.feature.quote.presentation.QuoteViewModel
+import com.voidx.motivanaut.feature.quote.presentation.ShareButtonState
 import com.voidx.motivanaut.feature.quote.ui.components.QuoteScreenContent
 
 @Composable
 fun QuoteScreen(
-    onNavigateToShare: (quoteId: String, imageUrl: String) -> Unit,
     viewModel: QuoteViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    val checkmarkScale by animateFloatAsState(
+        targetValue = if (state.shareButtonState is ShareButtonState.Ready) 1f else 0f,
+        animationSpec = keyframes {
+            durationMillis = 1000
+            0f    at 0   using FastOutSlowInEasing
+            1.15f at 200
+            1f    at 350
+            1f    at 950
+        },
+        finishedListener = { finalValue ->
+            if (finalValue == 1f) viewModel.dispatch(QuoteCommand.ShareComplete)
+        }
+    )
 
     LaunchedEffect(Unit) {
         viewModel.dispatch(QuoteCommand.Load)
@@ -28,20 +43,15 @@ fun QuoteScreen(
 
     OnEffect(viewModel.sideEffect) { effect ->
         when (effect) {
-            is QuoteSideEffect.NavigateToShare -> onNavigateToShare(effect.quoteId, effect.imageUrl)
             is QuoteSideEffect.LaunchShareIntent -> {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/*"
-                    putExtra(Intent.EXTRA_STREAM, effect.uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                context.startActivity(Intent.createChooser(intent, null))
+                ShareHelper.launchImageShare(context, effect.uri)
             }
         }
     }
 
     QuoteScreenContent(
         state = state,
+        checkmarkScale = checkmarkScale,
         onNextQuote = {
             viewModel.dispatch(QuoteCommand.NextQuote)
         },

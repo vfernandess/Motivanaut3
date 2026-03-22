@@ -30,6 +30,7 @@ fun QuoteScreenContent(
     state: QuoteState,
     onNextQuote: () -> Unit,
     onCaptureAndShare: (Bitmap) -> Unit,
+    checkmarkScale: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     val contentPhase = state.contentPhase
@@ -105,7 +106,8 @@ fun QuoteScreenContent(
             state.currentQuote?.let { quote ->
                 QuoteFooter(
                     quoteId = quote.id,
-                    isSharing = state.isSharingInProgress,
+                    shareButtonState = state.shareButtonState,
+                    checkmarkScale = checkmarkScale,
                     onShareQuote = { _ ->
                         scope.launch {
                             withFrameNanos { }
