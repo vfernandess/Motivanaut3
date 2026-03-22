@@ -29,13 +29,15 @@ class QuoteInteractorTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var fetchQuoteDeckUseCase: FetchQuoteDeckUseCase
+    private lateinit var prepareShareImageUseCase: com.voidx.motivanaut.feature.quote.business.PrepareShareImageUseCase
     private lateinit var interactor: QuoteInteractor
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         fetchQuoteDeckUseCase = mockk()
-        interactor = QuoteInteractor(fetchQuoteDeckUseCase)
+        prepareShareImageUseCase = mockk()
+        interactor = QuoteInteractor(fetchQuoteDeckUseCase, prepareShareImageUseCase)
     }
 
     @After
@@ -220,37 +222,4 @@ class QuoteInteractorTest {
         }
     }
 
-    @Test
-    fun `ShareCurrentQuote should emit IndexAdvanced with side effect`() = runTest {
-        val quotes = listOf(Quote("1", "Quote 1", "Author 1"))
-        val images = listOf(UnsplashImage("img1", "http://image.url", "Photographer"))
-        val state = QuoteState(quotes = quotes, images = images, currentIndex = 0)
-
-        val flow = interactor.invoke(state, QuoteCommand.ShareCurrentQuote(quoteId = "1"))
-
-        flow.test {
-            val effect = awaitItem()
-            assertTrue(effect is QuoteEffect.IndexAdvanced)
-            awaitComplete()
-        }
-
-        // Verify side effect was sent
-        val sideEffect = interactor.sideEffect.first()
-        assertTrue(sideEffect is QuoteSideEffect.NavigateToShare)
-        sideEffect as QuoteSideEffect.NavigateToShare
-        assertEquals("1", sideEffect.quoteId)
-        assertEquals("http://image.url", sideEffect.imageUrl)
-    }
-
-    @Test
-    fun `ShareCurrentQuote should not emit when no current image`() = runTest {
-        val quotes = listOf(Quote("1", "Quote", "Author"))
-        val state = QuoteState(quotes = quotes, images = emptyList(), currentIndex = 0)
-
-        val flow = interactor.invoke(state, QuoteCommand.ShareCurrentQuote(quoteId = "1"))
-
-        flow.test {
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
 }

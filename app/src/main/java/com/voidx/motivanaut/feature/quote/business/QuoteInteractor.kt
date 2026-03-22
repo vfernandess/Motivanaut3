@@ -7,6 +7,7 @@ import com.voidx.motivanaut.feature.quote.presentation.QuoteEffect
 import com.voidx.motivanaut.feature.quote.presentation.QuoteError
 import com.voidx.motivanaut.feature.quote.presentation.QuoteSideEffect
 import com.voidx.motivanaut.feature.quote.presentation.QuoteState
+import com.voidx.motivanaut.feature.quote.presentation.ShareButtonState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -48,26 +49,21 @@ class QuoteInteractor @Inject constructor(
             }
         }
 
-        is QuoteCommand.ShareCurrentQuote -> flow {
-            val imageUrl = state.currentImage?.url ?: return@flow
-            emit(
-                QuoteEffect.IndexAdvanced(state.currentIndex) sendSideEffect
-                    QuoteSideEffect.NavigateToShare(
-                        quoteId = command.quoteId,
-                        imageUrl = imageUrl
-                    )
-            )
-        }
-
         is QuoteCommand.ShareWithCapture -> flow {
             emit(QuoteEffect.SharingStarted)
             try {
                 val uri = prepareShareImageUseCase(command.bitmap)
-                emit(
-                    QuoteEffect.SharingComplete sendSideEffect
-                        QuoteSideEffect.LaunchShareIntent(uri)
-                )
+                emit(QuoteEffect.SharingReadySignal(uri))
             } catch (_: Exception) {
+                emit(QuoteEffect.SharingComplete)
+            }
+        }
+
+        QuoteCommand.ShareComplete -> flow {
+            val uri = (state.shareButtonState as? ShareButtonState.Ready)?.uri
+            if (uri != null) {
+                emit(QuoteEffect.SharingComplete sendSideEffect QuoteSideEffect.LaunchShareIntent(uri))
+            } else {
                 emit(QuoteEffect.SharingComplete)
             }
         }
