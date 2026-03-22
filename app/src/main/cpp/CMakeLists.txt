@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project("motivanaut")
+add_library(motivanaut SHARED secrets.cpp)
+find_library(log-lib log)
+target_link_libraries(motivanaut ${log-lib})
