@@ -1,5 +1,3 @@
 <resources>
     <string name="app_name">Motivanaut</string>
-    <string name="facebook_app_id">placeholder</string>
-    <string name="facebook_client_token">placeholder</string>
 </resources>

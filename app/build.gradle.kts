@@ -94,11 +94,6 @@ dependencies {
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
 
-    // Social SDKs
-    implementation(libs.facebook.share)
-    implementation(libs.tiktok.core)
-    implementation(libs.tiktok.share)
-
     // Tests
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")

@@ -11,10 +11,8 @@ fun NavController.navigateToQuote() {
     navigate(QUOTE_ROUTE)
 }
 
-fun NavGraphBuilder.quoteScreen(
-    onNavigateToShare: (quoteId: String, imageUrl: String) -> Unit
-) {
+fun NavGraphBuilder.quoteScreen() {
     composable(route = QUOTE_ROUTE) {
-        QuoteScreen(onNavigateToShare = onNavigateToShare)
+        QuoteScreen()
     }
 }
