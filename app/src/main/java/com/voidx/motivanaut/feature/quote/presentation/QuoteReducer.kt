@@ -18,8 +18,9 @@ class QuoteReducer @Inject constructor() : SimpleReducer<QuoteState, QuoteEffect
 
             is QuoteEffect.Error -> currentState.copy(isLoading = false, error = effect.error)
             is QuoteEffect.IndexAdvanced -> currentState.copy(currentIndex = effect.index)
-            QuoteEffect.SharingStarted -> currentState.copy(isSharingInProgress = true)
-            QuoteEffect.SharingComplete -> currentState.copy(isSharingInProgress = false)
+            QuoteEffect.SharingStarted -> currentState.copy(shareButtonState = ShareButtonState.Loading)
+            is QuoteEffect.SharingReadySignal -> currentState.copy(shareButtonState = ShareButtonState.Ready(effect.uri))
+            QuoteEffect.SharingComplete -> currentState.copy(shareButtonState = ShareButtonState.Idle)
         }
     }
 }

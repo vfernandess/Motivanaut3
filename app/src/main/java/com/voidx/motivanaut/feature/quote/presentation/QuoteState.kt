@@ -8,7 +8,7 @@ data class QuoteState(
     val images: List<UnsplashImage> = emptyList(),
     val currentIndex: Int = 0,
     val isLoading: Boolean = false,
-    val isSharingInProgress: Boolean = false,
+    val shareButtonState: ShareButtonState = ShareButtonState.Idle,
     val error: QuoteError? = null
 ) {
     val currentQuote: Quote?
@@ -34,4 +34,10 @@ sealed class QuoteContentPhase {
     data object Empty : QuoteContentPhase()
     data object Loaded : QuoteContentPhase()
     data class Error(val error: QuoteError) : QuoteContentPhase()
+}
+
+sealed class ShareButtonState {
+    data object Idle : ShareButtonState()
+    data object Loading : ShareButtonState()
+    data class Ready(val uri: android.net.Uri) : ShareButtonState()
 }
