@@ -11,9 +11,8 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Motivanaut">
+        android:theme="@style/Theme.Motivanaut.Splash">
 
         <activity
             android:name=".MainActivity"
@@ -23,6 +22,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="com.voidx.motivanaut.core.NativeLibrariesInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="com.voidx.motivanaut.core.DatabaseCopyInitializer"
+                android:value="androidx.startup" />
+        </provider>
 
         <provider
             android:name="androidx.core.content.FileProvider"

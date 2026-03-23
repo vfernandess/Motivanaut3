@@ -1,3 +1,9 @@
 <resources>
     <style name="Theme.Motivanaut" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Motivanaut.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_indigo</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Motivanaut</item>
+    </style>
 </resources>

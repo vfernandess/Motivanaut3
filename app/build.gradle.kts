@@ -39,6 +39,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -59,6 +63,9 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
+    // Splash Screen
+    implementation(libs.androidx.core.splashscreen)
+
     // Activity & Lifecycle
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.ktx)
@@ -76,6 +83,9 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+
+    // Startup
+    implementation(libs.androidx.startup)
 
     // SQLCipher
     implementation(libs.sqlcipher)
