@@ -4,15 +4,16 @@ import com.voidx.motivanaut.domain.model.Quote
 import com.voidx.motivanaut.domain.model.UnsplashImage
 import com.voidx.motivanaut.domain.usecase.GetBackgroundImagesUseCase
 import com.voidx.motivanaut.domain.usecase.GetRandomQuotesUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class FetchQuoteDeckUseCase @Inject constructor(
     private val getRandomQuotesUseCase: GetRandomQuotesUseCase,
     private val getBackgroundImagesUseCase: GetBackgroundImagesUseCase
 ) {
-    suspend operator fun invoke(language: String = "en", count: Int = DEFAULT_DECK_SIZE): QuoteDeck = coroutineScope {
+    suspend operator fun invoke(language: String = "en", count: Int = DEFAULT_DECK_SIZE): QuoteDeck = withContext(Dispatchers.IO) {
         val quotesDeferred = async { getRandomQuotesUseCase(language = language, count = count) }
         val imagesDeferred = async { getBackgroundImagesUseCase(count = count) }
 
