@@ -1,8 +1,10 @@
 package com.voidx.motivanaut.feature.quote
 
+import android.net.Uri
 import com.voidx.motivanaut.domain.model.Quote
 import com.voidx.motivanaut.domain.model.UnsplashImage
 import com.voidx.motivanaut.feature.quote.presentation.*
+import io.mockk.mockk
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -220,5 +222,35 @@ class QuoteReducerTest {
         val state = QuoteState(quotes = quotes, images = images)
 
         assertTrue(state.contentPhase is QuoteContentPhase.Loaded)
+    }
+
+    @Test
+    fun `SharingStarted effect should set shareButtonState to Loading`() {
+        val currentState = QuoteState()
+
+        val result = reducer.reduce(QuoteEffect.SharingStarted, currentState)
+
+        assertTrue(result.shareButtonState is ShareButtonState.Loading)
+    }
+
+    @Test
+    fun `SharingReadySignal effect should set shareButtonState to Ready with uri`() {
+        val uri = mockk<Uri>()
+        val currentState = QuoteState(shareButtonState = ShareButtonState.Loading)
+
+        val result = reducer.reduce(QuoteEffect.SharingReadySignal(uri), currentState)
+
+        assertTrue(result.shareButtonState is ShareButtonState.Ready)
+        assertEquals(uri, (result.shareButtonState as ShareButtonState.Ready).uri)
+    }
+
+    @Test
+    fun `SharingComplete effect should reset shareButtonState to Idle`() {
+        val uri = mockk<Uri>()
+        val currentState = QuoteState(shareButtonState = ShareButtonState.Ready(uri))
+
+        val result = reducer.reduce(QuoteEffect.SharingComplete, currentState)
+
+        assertTrue(result.shareButtonState is ShareButtonState.Idle)
     }
 }

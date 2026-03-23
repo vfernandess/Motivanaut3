@@ -1,5 +1,7 @@
 package com.voidx.motivanaut.feature.quote
 
+import android.graphics.Bitmap
+import android.net.Uri
 import app.cash.turbine.test
 import com.voidx.motivanaut.domain.model.Quote
 import com.voidx.motivanaut.domain.model.UnsplashImage
@@ -218,6 +220,75 @@ class QuoteInteractorTest {
         val flow = interactor.invoke(state, QuoteCommand.NextQuote)
 
         flow.test {
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `ShareWithCapture should emit SharingStarted then SharingReadySignal on success`() = runTest {
+        val bitmap = mockk<Bitmap>()
+        val uri = mockk<Uri>()
+        coEvery { prepareShareImageUseCase(bitmap) } returns uri
+
+        val state = QuoteState()
+        val flow = interactor.invoke(state, QuoteCommand.ShareWithCapture(bitmap))
+
+        flow.test {
+            assertTrue(awaitItem() is QuoteEffect.SharingStarted)
+            val readyEffect = awaitItem()
+            assertTrue(readyEffect is QuoteEffect.SharingReadySignal)
+            assertEquals(uri, (readyEffect as QuoteEffect.SharingReadySignal).uri)
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun `ShareWithCapture should emit SharingStarted then SharingComplete on failure`() = runTest {
+        val bitmap = mockk<Bitmap>()
+        coEvery { prepareShareImageUseCase(bitmap) } throws RuntimeException("IO error")
+
+        val state = QuoteState()
+        val flow = interactor.invoke(state, QuoteCommand.ShareWithCapture(bitmap))
+
+        flow.test {
+            assertTrue(awaitItem() is QuoteEffect.SharingStarted)
+            assertTrue(awaitItem() is QuoteEffect.SharingComplete)
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun `ShareComplete with Ready state should emit SharingComplete and send LaunchShareIntent side effect`() = runTest {
+        val uri = mockk<Uri>()
+        val state = QuoteState(shareButtonState = ShareButtonState.Ready(uri))
+
+        val flow = interactor.invoke(state, QuoteCommand.ShareComplete)
+
+        flow.test {
+            assertTrue(awaitItem() is QuoteEffect.SharingComplete)
+            awaitComplete()
+        }
+
+        interactor.sideEffect.test {
+            val sideEffect = awaitItem() as QuoteSideEffect.LaunchShareIntent
+            assertEquals(uri, sideEffect.uri)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `ShareComplete without Ready state should emit SharingComplete and no side effect`() = runTest {
+        val state = QuoteState(shareButtonState = ShareButtonState.Idle)
+
+        val flow = interactor.invoke(state, QuoteCommand.ShareComplete)
+
+        flow.test {
+            assertTrue(awaitItem() is QuoteEffect.SharingComplete)
+            awaitComplete()
+        }
+
+        interactor.sideEffect.test {
+            expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
     }
