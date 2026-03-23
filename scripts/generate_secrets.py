@@ -13,9 +13,6 @@ import sys
 SECRETS = [
     ('UNSPLASH_API_KEY',       'Java_com_voidx_motivanaut_core_Secrets_getUnsplashApiKey'),
     ('SQLCIPHER_PASSPHRASE',   'Java_com_voidx_motivanaut_core_Secrets_getSqlCipherPassphrase'),
-    ('FACEBOOK_APP_ID',        'Java_com_voidx_motivanaut_core_Secrets_getFacebookAppId'),
-    ('FACEBOOK_CLIENT_TOKEN',  'Java_com_voidx_motivanaut_core_Secrets_getFacebookClientToken'),
-    ('TIKTOK_CLIENT_KEY',      'Java_com_voidx_motivanaut_core_Secrets_getTiktokClientKey'),
 ]
 
 
